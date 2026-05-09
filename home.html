@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRANHOP | خانه</title>
+    <style>
+        body { margin: 0; background: black; font-family: tahoma; color: white; overflow-x: hidden; direction: rtl; }
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(0,0,0,0.8); border-bottom: 2px solid #ff7a00; box-shadow: 0 0 15px #ff7a00; position: sticky; top: 0; z-index: 10; }
+        .logo { font-size: 22px; font-weight: bold; text-shadow: 0 0 10px #ff7a00; }
+        .orange { color: #ff7a00; }
+        .menu-btn { font-size: 30px; color: #ff7a00; cursor: pointer; }
+        .movie-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; padding: 15px; margin-bottom: 70px; }
+        .movie-card { border: 1px solid #ff7a00; border-radius: 12px; background: rgba(0,0,0,0.7); overflow: hidden; box-shadow: 0 0 10px rgba(255,122,0,0.3); transition: 0.3s; }
+        .movie-card:hover { transform: scale(1.03); box-shadow: 0 0 20px #ff7a00; }
+        .movie-card img { width: 100%; height: 160px; object-fit: cover; border-bottom: 1px solid #ff7a00; }
+        .movie-info { padding: 10px; text-align: center; }
+        .price-tag { color: #ff7a00; font-weight: bold; font-size: 18px; margin-top: 5px; }
+        .footer-bar { position: fixed; bottom: 0; width: 100%; background: black; border-top: 2px solid #ff7a00; padding: 10px; overflow: hidden; z-index: 10; }
+        .scrolling-text { white-space: nowrap; display: inline-block; animation: scroll 15s linear infinite; color: #ff7a00; font-weight: bold; }
+        @keyframes scroll { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    <div class="header">
+        <div style="color:#ff7a00; font-weight:bold;">🪙 <span id="userCoins">0</span></div>
+        <div class="logo">ایران<span class="orange">هاپ</span></div>
+        <div class="menu-btn" onclick="location.href='profile.html'">☰</div>
+    </div>
+
+    <div class="movie-grid" id="movieList"></div>
+
+    <div class="footer-bar">
+        <div class="scrolling-text">به ایران هاپ خوش آمدید | برای خرید سکه به بخش پروفایل مراجعه کنید | ادمین: @iranhop_support</div>
+    </div>
+
+    <script>
+        document.getElementById("userCoins").innerText = localStorage.getItem("coins") || 0;
+        const movies = JSON.parse(localStorage.getItem("movies") || "[]");
+        const list = document.getElementById("movieList");
+        movies.forEach(m => {
+            list.innerHTML += `<div class="movie-card">
+                <img src="${m.poster}">
+                <div class="movie-info">
+                    <div style="font-weight:bold">${m.title}</div>
+                    <div class="price-tag">🪙 ${m.price}</div>
+                </div>
+            </div>`;
+        });
+
+        const c = document.getElementById("matrix");
+        const ctx = c.getContext("2d");
+        c.height = window.innerHeight; c.width = window.innerWidth;
+        const drops = Array(Math.floor(c.width/16)).fill(1);
+        function draw() {
+            ctx.fillStyle = "rgba(0,0,0,0.05)"; ctx.fillRect(0,0,c.width,c.height);
+            ctx.fillStyle = "#ff7a00"; ctx.font = "16px arial";
+            drops.forEach((y, i) => {
+                ctx.fillText(Math.floor(Math.random()*2), i*16, y*16);
+                if(y*16 > c.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            });
+        }
+        setInterval(draw, 33);
+    </script>
+</body>
+</html>
